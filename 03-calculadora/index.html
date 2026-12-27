@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Calculadora</h1>
+<input type="text" id="visor" value="0" readonly style="text-align:right;font-size:2rem">
+<div id="teclas" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px"></div>
+</main>
+<script>
+let atual = '0', anterior = null, op = null, novo = false;
+const contas = { '+': (a, b) => a + b, '-': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => (b === 0 ? NaN : a / b) };
+function mostrar() { visor.value = atual.replace('.', ','); }
+function calcular() {
+  if (op === null || anterior === null) return;
+  const r = contas[op](anterior, Number(atual));
+  atual = Number.isFinite(r) ? String(Number(r.toPrecision(12))) : 'Erro';
+  anterior = null; op = null; novo = true;
+}
+function tecla(t) {
+  if (t === 'C') { atual = '0'; anterior = null; op = null; novo = false; }
+  else if (atual === 'Erro') return;
+  else if (t in contas) { if (!novo) calcular(); if (atual !== 'Erro') { anterior = Number(atual); op = t; novo = true; } }
+  else if (t === '=') calcular();
+  else if (t === '⌫') { atual = novo ? '0' : atual.slice(0, -1) || '0'; novo = false; }
+  else if (t === ',') { if (novo) { atual = '0.'; novo = false; } else if (!atual.includes('.')) atual += '.'; }
+  else { atual = novo || atual === '0' ? t : atual + t; novo = false; }
+  mostrar();
+}
+['C','⌫','÷','×','7','8','9','-','4','5','6','+','1','2','3','=','0',','].forEach((t) => {
+  const b = document.createElement('button');
+  b.textContent = t; if (!/[0-9,]/.test(t)) b.className = 'sec';
+  b.onclick = () => tecla(t); teclas.append(b);
+});
+document.addEventListener('keydown', (e) => {
+  const mapa = { Enter: '=', Backspace: '⌫', Escape: 'C', '*': '×', '/': '÷', '.': ',' };
+  const t = mapa[e.key] || e.key;
+  if (/^[0-9,=+\-×÷C⌫]$/.test(t)) { e.preventDefault(); tecla(t); }
+});
+</script>
+</body>
+</html>
