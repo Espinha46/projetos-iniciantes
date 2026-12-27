@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat em tempo real</title>
+<style>body{font-family:system-ui,sans-serif;max-width:600px;margin:24px auto;padding:0 16px}input,button{font:inherit;padding:8px}</style>
+</head>
+<body>
+<h1>Chat em tempo real</h1>
+<form id="form">
+<input id="nome" placeholder="Seu nome" required>
+<input id="texto" placeholder="Mensagem" autocomplete="off" required>
+<button>Enviar</button>
+</form>
+<ul id="lista"></ul>
+<script>
+const ws = new WebSocket(`ws://${location.host}`);
+ws.onmessage = (e) => {
+  const { nome, texto } = JSON.parse(e.data);
+  const li = document.createElement('li');
+  li.textContent = `${nome}: ${texto}`;
+  lista.append(li);
+};
+form.onsubmit = (e) => {
+  e.preventDefault();
+  if (ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ nome: nome.value, texto: texto.value }));
+  texto.value = '';
+};
+</script>
+</body>
+</html>
