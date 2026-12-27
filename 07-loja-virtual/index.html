@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja virtual</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Loja virtual</h1>
+<ul id="produtos"></ul>
+<h2>Carrinho</h2>
+<ul id="carrinho"></ul>
+<p id="total"></p>
+</main>
+<script>
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+const salvar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+
+const catalogo = [
+  { id: 1, nome: 'Teclado mecânico', preco: 24990 },
+  { id: 2, nome: 'Mouse sem fio', preco: 7990 },
+  { id: 3, nome: 'Headset', preco: 15900 },
+  { id: 4, nome: 'Suporte de notebook', preco: 6500 },
+];
+let itens = ler('carrinho');
+const reais = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function mudar(id, delta) {
+  const item = itens.find((i) => i.id === id);
+  if (!item) itens.push({ id, qtd: 1 }); else item.qtd += delta;
+  itens = itens.filter((i) => i.qtd > 0);
+  salvar('carrinho', itens); render();
+}
+function linha(texto, ...botoes) {
+  const li = el('li', '', 'card linha'); li.append(el('span', texto, 'grow'));
+  botoes.forEach(([rotulo, acao]) => { const b = el('button', rotulo); b.onclick = acao; li.append(b); });
+  return li;
+}
+function render() {
+  carrinho.replaceChildren(...itens.map((i) => {
+    const p = catalogo.find((x) => x.id === i.id);
+    return linha(`${i.qtd}x ${p.nome} - ${reais(p.preco * i.qtd)}`, ['-', () => mudar(i.id, -1)], ['+', () => mudar(i.id, 1)]);
+  }));
+  total.textContent = 'Total: ' + reais(itens.reduce((s, i) => s + i.qtd * catalogo.find((x) => x.id === i.id).preco, 0));
+}
+produtos.replaceChildren(...catalogo.map((p) => linha(`${p.nome} - ${reais(p.preco)}`, ['Comprar', () => mudar(p.id, 1)])));
+render();
+</script>
+</body>
+</html>
