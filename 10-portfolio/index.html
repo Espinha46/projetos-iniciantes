@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>José Espinha</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>José Espinha</h1>
+<p>Estudante de Sistemas de Informação na UNINTER. Antes do código veio o volante: 12 anos como motorista de ônibus. Busco estágio em desenvolvimento web e mobile.</p>
+<h2>Tecnologias</h2>
+<p>Java · Python · JavaScript · HTML · CSS · Angular · Git</p>
+<h2>Projetos</h2>
+<ul id="lista"></ul>
+<h2>Contato</h2>
+<p><a href="mailto:joseespinha87@gmail.com">joseespinha87@gmail.com</a><br>
+<a href="https://www.linkedin.com/in/jose-oliveira-espinha-0681a2b1">LinkedIn</a> · <a href="https://github.com/Espinha46">GitHub</a></p>
+</main>
+<script>
+const projetos = [
+  ['data-pilot', 'Painel de vendas em Python com chat de IA'],
+  ['angular-vagas', 'Projeto em Angular'],
+  ['projeto-cofrinho-java-', 'Cofrinho virtual em Java'],
+  ['projetos-iniciantes', 'Dez projetos pequenos de web'],
+];
+projetos.forEach(([repo, texto]) => {
+  const li = document.createElement('li'); li.className = 'card';
+  const a = document.createElement('a'); a.href = 'https://github.com/Espinha46/' + repo; a.textContent = repo;
+  const p = document.createElement('p'); p.textContent = texto;
+  li.append(a, p); lista.append(li);
+});
+</script>
+</body>
+</html>
