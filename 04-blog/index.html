@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Blog</h1>
+<form id="form"><input type="text" id="titulo" placeholder="Título" required><textarea id="texto" rows="5" placeholder="Texto" required></textarea><button>Publicar</button></form>
+<ul id="lista"></ul>
+</main>
+<script>
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+const salvar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+
+const CHAVE = 'posts';
+let itens = ler(CHAVE);
+let editando = null;
+function render() {
+  lista.replaceChildren(...itens.map((item) => {
+    const li = el('li', '', 'card');
+    const corpo = el('p', item.texto); corpo.style.whiteSpace = 'pre-wrap';
+    const editar = el('button', 'Editar', 'sec');
+    editar.onclick = () => { editando = item; titulo.value = item.titulo; texto.value = item.texto; titulo.focus(); };
+    const apagar = el('button', 'Excluir', 'sec');
+    apagar.onclick = () => { if (editando === item) { editando = null; form.reset(); } itens = itens.filter((x) => x !== item); salvar(CHAVE, itens); render(); };
+    const botoes = el('div', '', 'linha'); botoes.append(editar, apagar);
+    li.append(el('h3', item.titulo), el('small', item.data), corpo, botoes);
+    return li;
+  }));
+}
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const dados = { titulo: titulo.value.trim(), texto: texto.value.trim(), data: new Date().toLocaleDateString('pt-BR') };
+  if (editando) Object.assign(editando, dados); else itens.unshift(dados);
+  editando = null; salvar(CHAVE, itens); form.reset(); render();
+};
+render();
+</script>
+</body>
+</html>
