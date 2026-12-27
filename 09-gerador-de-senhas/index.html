@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de senhas</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Gerador de senhas</h1>
+<form id="form">
+<label>Tamanho: <input type="number" id="tamanho" min="8" max="64" value="16"></label>
+<label><input type="checkbox" id="maiusculas" checked> Maiúsculas</label>
+<label><input type="checkbox" id="numeros" checked> Números</label>
+<label><input type="checkbox" id="simbolos" checked> Símbolos</label>
+<button>Gerar</button>
+</form>
+<input type="text" id="resultado" readonly>
+<p><button class="sec" id="copiar">Copiar</button> <span id="aviso"></span></p>
+</main>
+<script>
+function sortear(max) {
+  const limite = Math.floor(2 ** 32 / max) * max;
+  const v = new Uint32Array(1);
+  do crypto.getRandomValues(v); while (v[0] >= limite);
+  return v[0] % max;
+}
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const grupos = ['abcdefghijklmnopqrstuvwxyz'];
+  if (maiusculas.checked) grupos.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  if (numeros.checked) grupos.push('0123456789');
+  if (simbolos.checked) grupos.push('!@#$%&*?-_=+');
+  const todos = grupos.join('');
+  const n = Math.min(64, Math.max(8, Number(tamanho.value) || 16));
+  const senha = grupos.map((g) => g[sortear(g.length)]);
+  while (senha.length < n) senha.push(todos[sortear(todos.length)]);
+  for (let i = senha.length - 1; i > 0; i--) { const j = sortear(i + 1); [senha[i], senha[j]] = [senha[j], senha[i]]; }
+  resultado.value = senha.join(''); aviso.textContent = '';
+};
+copiar.onclick = async () => {
+  try { await navigator.clipboard.writeText(resultado.value); aviso.textContent = 'Copiada!'; }
+  catch { resultado.select(); aviso.textContent = 'Selecione e copie.'; }
+};
+form.requestSubmit();
+</script>
+</body>
+</html>
