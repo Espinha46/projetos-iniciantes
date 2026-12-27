@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busca de livros</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Busca de livros</h1>
+<form id="form"><input type="search" id="termo" placeholder="Título ou autor" required><button>Buscar</button></form>
+<p id="status"></p>
+<ul id="lista"></ul>
+</main>
+<script>
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  status.textContent = 'Buscando...'; lista.replaceChildren();
+  try {
+    const url = 'https://openlibrary.org/search.json?limit=10&fields=key,title,author_name,first_publish_year,ratings_average&q=' + encodeURIComponent(termo.value);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(resp.status);
+    const { docs } = await resp.json();
+    status.textContent = docs.length ? '' : 'Nada encontrado.';
+    docs.forEach((livro) => {
+      const li = document.createElement('li'); li.className = 'card';
+      const h = document.createElement('h3'); h.textContent = livro.title;
+      const p = document.createElement('p');
+      const nota = livro.ratings_average ? livro.ratings_average.toFixed(1) + ' / 5' : 'sem nota';
+      p.textContent = `${(livro.author_name || ['Autor desconhecido']).join(', ')} · ${livro.first_publish_year || 's/ ano'} · ${nota}`;
+      const botao = document.createElement('button'); botao.className = 'sec'; botao.textContent = 'Ver resumo';
+      botao.onclick = async () => {
+        botao.disabled = true;
+        const resumo = document.createElement('p');
+        try {
+          const d = await (await fetch(`https://openlibrary.org${livro.key}.json`)).json();
+          resumo.textContent = (d.description && (d.description.value || d.description)) || 'Sem resumo cadastrado.';
+        } catch { resumo.textContent = 'Não deu pra carregar o resumo.'; }
+        li.append(resumo);
+      };
+      li.append(h, p, botao); lista.append(li);
+    });
+  } catch { status.textContent = 'Erro na busca. Tente de novo.'; }
+};
+</script>
+</body>
+</html>
