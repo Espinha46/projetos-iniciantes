@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de tarefas</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<a href="../index.html">&larr; todos os projetos</a>
+<h1>Lista de tarefas</h1>
+<form id="form"><input type="text" id="nova" placeholder="Nova tarefa" required><button>Adicionar</button></form>
+<ul id="lista"></ul>
+</main>
+<script>
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+const salvar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+
+let tarefas = ler('tarefas');
+function render() {
+  lista.replaceChildren(...tarefas.map((t, i) => {
+    const li = el('li', '', 'card linha');
+    const check = el('input'); check.type = 'checkbox'; check.checked = t.feita;
+    check.onchange = () => { t.feita = check.checked; atualizar(); };
+    const apagar = el('button', 'Excluir', 'sec');
+    apagar.onclick = () => { tarefas.splice(i, 1); atualizar(); };
+    li.append(check, el('span', t.texto, t.feita ? 'grow feito' : 'grow'), apagar);
+    return li;
+  }));
+}
+function atualizar() { salvar('tarefas', tarefas); render(); }
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const texto = nova.value.trim();
+  if (!texto) return;
+  tarefas.push({ texto, feita: false });
+  form.reset(); atualizar();
+};
+render();
+</script>
+</body>
+</html>
